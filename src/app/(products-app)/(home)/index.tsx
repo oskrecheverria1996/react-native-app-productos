@@ -1,6 +1,10 @@
+import { ActivityIndicator, View } from "react-native";
+
+import { router } from "expo-router";
+
 import ProductList from "@/presentation/products/components/ProductList";
 import { useProducts } from "@/presentation/products/hooks/useProducts";
-import { ActivityIndicator, View } from "react-native";
+import { FAB } from "@/presentation/theme/components/FAB";
 
 const HomeScreen = () => {
 
@@ -18,6 +22,11 @@ const HomeScreen = () => {
     <ProductList 
       products={productsQuery.data?.pages.flatMap(page => page) ?? []} // => flatMap vuelve [[], [], [],] a [] => min 7:30 https://www.udemy.com/course/react-native-expo/learn/lecture/46387465
       loadNextPage={loadNextPage}  
+    />
+
+    <FAB
+      iconName="add-outline"
+      onPress={() => router.push('/(products-app)/product/new')} // min 2:00 => https://www.udemy.com/course/react-native-expo/learn/lecture/46395131
     />
   </View>
 

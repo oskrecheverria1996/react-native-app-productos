@@ -1,15 +1,16 @@
 import Ionicons, { IoniconsIconName } from '@react-native-vector-icons/ionicons';
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
+import { StyleProp, StyleSheet, TextInput, TextInputProps, View, ViewStyle } from "react-native";
 import { useTheme } from '../hooks/use-theme';
 
-interface Props extends TextInputProps {
+// interface Props extends TextInputProps { // Se cambia para poder poner style en <View>
+interface Props extends Omit<TextInputProps, 'style'> {
   // icon?: keyof typeof Ionicons.glyphmap
   icon?: IoniconsIconName;
-
+  style?: StyleProp<ViewStyle>;
 }
 
-const ThemedTextInput = ({icon, ...rest }: Props) => {
+const ThemedTextInput = ({icon, style, ...rest }: Props) => {
 
   const primaryColor = useTheme().primary;
   const textColor = useTheme().text;
@@ -19,11 +20,11 @@ const ThemedTextInput = ({icon, ...rest }: Props) => {
 
   return (
     <View 
-      style={{
+      style={[{
         ...styles.border,
         // TODO: Cambiar si tiene el foco el input
         borderColor: isActive ? primaryColor: '#CCC', 
-      }}
+      }, style]}
       onTouchStart={() => inputRef.current?.focus()}
     >
 
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   border: {
     borderWidth: 1,
     borderRadius: 5,
-    padding: 5,
+    padding: 10,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
