@@ -5,9 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { updateCreateProduct } from "@/core/products/actions/create-update-product.action";
 import { getProductById } from "@/core/products/actions/get-product-by-id.action";
 import { Product } from "@/core/products/interfaces/product.interface";
+import { useCameraStore } from "@/presentation/store/useCameraStore";
 import { useRef } from "react";
 
 export const useProduct = (productId: string) => {
+
+  const { clearImages } = useCameraStore();
 
   const queryClient = useQueryClient();
   const productIdRef = useRef(productId); // new / UUID
@@ -26,6 +29,8 @@ export const useProduct = (productId: string) => {
     }),
     onSuccess: (data: Product) => {
       productIdRef.current = data.id;
+
+      clearImages();
       
       // Invalidar products queries => https://www.udemy.com/course/react-native-expo/learn/lecture/46394743
       queryClient.invalidateQueries({

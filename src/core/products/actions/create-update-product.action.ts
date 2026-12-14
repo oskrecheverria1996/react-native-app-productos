@@ -15,15 +15,53 @@ export const updateCreateProduct = (product: Partial<Product>) => {
 
 }
 
+// https://www.udemy.com/course/react-native-expo/learn/lecture/46478955
+const prepareImages = async(images: string[]): Promise<string[]> => {
+
+  const fileImages = images.filter((image) => image.includes('file'))
+  const currentImages = images.filter((image) => !image.includes('file'))
+
+  if (fileImages.length > 0) {
+    const uploadPromises = fileImages.map( uploadImage );
+    const uploadedImages = await Promise.all(uploadPromises);
+
+    currentImages.push(...uploadedImages);
+  }
+
+  return currentImages.map(img => img.split('/').pop()!);
+}
+
+// https://www.udemy.com/course/react-native-expo/learn/lecture/46479383
+const uploadImage = async(image: string): Promise<string> => {
+
+  const formData = new FormData() as any;
+
+  formData.append('file', {
+    uri: image,
+    type: 'image/jpeg',
+    name: image.split('/').pop(),
+  });
+
+  const { data } = await productsApi.post<{ image: string }>('/files/product', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+
+  return data.image;
+};
+
 const updateProduct = async (product: Partial<Product>) => {
   
   const { id, images = [], user, ...rest } = product;
 
   try {
 
+    const checkedImages = await prepareImages(images);
+
     const { data } = await productsApi.patch<Product>(`/products/${ id }`, {
-      // TODO: Images
-      ...rest
+      ...rest,
+      images: checkedImages
     });
     return data;
     
@@ -39,9 +77,11 @@ const createProduct = async (product: Partial<Product>) => {
 
   try {
 
+    const checkedImages = await prepareImages(images);
+
     const { data } = await productsApi.post<Product>(`/products`, {
-      // TODO: Images
-      ...rest
+      ...rest,
+      images: checkedImages
     });
 
     return data;

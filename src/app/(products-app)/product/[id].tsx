@@ -1,31 +1,44 @@
 import { useEffect } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 
-import Ionicons from "@react-native-vector-icons/ionicons";
-import { Redirect, useLocalSearchParams, useNavigation } from "expo-router";
+import { Redirect, router, useLocalSearchParams, useNavigation } from "expo-router";
 
 import { Formik } from "formik";
 
 import { Size } from "@/core/products/interfaces/product.interface";
 import ProductImages from "@/presentation/products/components/ProductImages";
 import { useProduct } from "@/presentation/products/hooks/useProduct";
+import { useCameraStore } from "@/presentation/store/useCameraStore";
+import MenuIconButton from "@/presentation/theme/components/MenuIconButton";
 import { ThemedView } from "@/presentation/theme/components/themed-view";
 import ThemedButton from "@/presentation/theme/components/ThemedButton";
 import ThemedButtonGroup from "@/presentation/theme/components/ThemedButtonGroup";
 import ThemedTextInput from "@/presentation/theme/components/ThemedTextInput";
 
 const ProductScreen = () => {
+
+  const { selectedImages, clearImages } = useCameraStore();
   
   const { id } = useLocalSearchParams();
   const navigation = useNavigation();
 
   const { productQuery, productMutation } = useProduct(`${ id }`);
+
+  // min 5:00 => https://www.udemy.com/course/react-native-expo/learn/lecture/46476723
+  useEffect(() => {
+    return () => {
+      clearImages();
+    }
+  }, [])
   
   // https://www.udemy.com/course/react-native-expo/learn/lecture/46388943
   useEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Ionicons name="camera-outline" size={25} />
+        <MenuIconButton
+          onPress={() => router.push('/camera')}
+          icon="camera-outline"
+        />
       )
     });
   }, []);
@@ -56,7 +69,10 @@ const ProductScreen = () => {
     /* { https://www.udemy.com/course/react-native-expo/learn/lecture/46393375 } */
     <Formik 
       initialValues={product}
-      onSubmit={(productLike) => productMutation.mutate(productLike)}
+      onSubmit={(productLike) => productMutation.mutate({
+        ...productLike,
+        images: [...productLike.images, ...selectedImages],
+      })}
       // onSubmit={productMutation.mutate}
     >
       {
@@ -64,10 +80,20 @@ const ProductScreen = () => {
           <KeyboardAvoidingView
             behavior={ Platform.OS === 'ios' ? 'padding' : undefined }
           >
-            <ScrollView>
+            <ScrollView
+              // https://www.udemy.com/course/react-native-expo/learn/lecture/46479641
+              refreshControl={
+                <RefreshControl
+                  refreshing={ productQuery.isFetching }
+                  onRefresh={ async() => {
+                    await productQuery.refetch();
+                  } }
+                />
+              }
+            >
               {/* Product images */}
               <ProductImages 
-                images={values.images}
+                images={[ ...product.images, ...selectedImages ]}
               />
 
               <ThemedView style={{ marginHorizontal: 10, marginTop: 20 }}>
